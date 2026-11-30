@@ -118,13 +118,9 @@ Search-engine-specific parameters can also be supplied when creating the client 
 
 ### Asynchronous searches
 
-Search API features non-blocking search using the option: `async=true`.
- - Non-blocking - async=true - a single parent process can handle unlimited concurrent searches.
- - Blocking - async=false - many processes must be forked and synchronized to handle concurrent searches. This strategy is I/O usage because each client would hold a network connection.
-
 Search API enables `async` search.
- - Non-blocking (`async=true`): the development is more complex, but this allows handling many simultaneous connections.
- - Blocking (`async=false`): it is easy to write the code, but more compute-intensive when the parent process needs to hold many connections.
+ - Non-blocking (`async=true`): the development is more complex, but a single parent process can handle many simultaneous searches.
+ - Blocking (`async=false`): it is easy to write the code, but each client holds a network connection, so many threads or processes are needed to handle concurrent searches.
 
 Here is an example of asynchronous searches using Ruby
 ```ruby
@@ -141,7 +137,7 @@ company_list.each do |company|
   schedule_search.push(result[:search_metadata][:id])
 end
 
-puts "Last search submited at: #{result[:search_metadata][:created_at]}"
+puts "Last search submitted at: #{result[:search_metadata][:created_at]}"
 
 puts 'wait 10s for all requests to be completed '
 sleep(10)
@@ -168,7 +164,35 @@ puts 'done'
 
  * source code: [demo/demo_async.rb](https://github.com/serpapi/serpapi-ruby/blob/master/demo/demo_async.rb)
 
-This code shows a simple solution to batch searches asynchronously into a [queue](https://en.wikipedia.org/wiki/Queue_(abstract_data_type)). Each search may take up to a few seconds to complete. By the time the first element pops out of the queue, the search results might already be available in the archive. If not, the `search_archive` method blocks until the search results are available.
+This code shows a simple solution to batch searches asynchronously into a [queue](https://en.wikipedia.org/wiki/Queue_(abstract_data_type)). Each search may take up to a few seconds to complete. By the time the first element pops out of the queue, the search results might already be available in the archive. If not, `search_archive` returns the search with its current status (e.g. `Processing`), and the search ID is pushed back onto the queue to be checked again.
+
+## Error handling
+
+`SerpApi::SerpApiError` is raised when a request fails, that is when the HTTP status is not `200` (for example, an invalid API key, a missing parameter, or no searches left), or when a successful JSON response can't be parsed. The error includes the details returned by SerpApi:
+
+```ruby
+begin
+  results = client.search(q: "coffee")
+rescue SerpApi::SerpApiError => e
+  e.serpapi_error   # => "Invalid API key. Your API key should be here: https://serpapi.com/manage-api-key"
+  e.response_status # => 401
+  e.search_id       # => ID of the failed search, when SerpApi created one
+end
+```
+
+A search with no results from the search engine is still successful, so it is returned like any other search, with the message in `results[:error]`:
+
+```ruby
+results = client.search(q: "a query without results")
+results[:search_metadata][:status] # => "Success"
+results[:error]                    # => "Google hasn't returned any results for this query."
+```
+
+The same applies to `search_archive`, so you can retrieve the metadata of archived searches with empty results. `extract` also returns a page that can't be extracted instead of raising, with the reason in `results[:error]` (see [Extract API](#extract-api)).
+
+> **Breaking change:** with the default symbol keys, version 1.0.3 and earlier raised `SerpApiError` for any response with an `error` key, including searches with empty results. If you rescued `SerpApiError` to detect empty results, check `results[:error]` instead. With `symbolize_names: false`, searches with empty results were already returned, with the message in `results["error"]`.
+
+See [Status and Error Codes](https://serpapi.com/api-status-and-error-codes) for the full list of statuses.
 
 ## Examples
 
@@ -176,29 +200,53 @@ Here are some examples for some of our most popular APIs. You can find the full 
 
 ### Extract API
 
-Turn any public web page into a fully structured JSON document: page information, meta tags, structured data (Open Graph, Twitter Card, JSON-LD, microdata), headings, inline links, images, media, lists, tables, forms, price offers, and normalized text content.
+Get the main content of any public web page as Markdown, along with page information, meta tags, structured data (Open Graph, Twitter Card, Dublin Core, JSON-LD, microdata), inline links, images, videos, audios, and feeds.
 
 ```ruby
 require 'serpapi'
 
 client = SerpApi::Client.new(api_key: ENV['SERPAPI_KEY'])
 results = client.extract(url: 'https://example.com/')
-pp results[:page_information]
+if results[:error]
+  puts "Nothing extracted: #{results[:error]}"
+else
+  pp results[:page_information]
+  puts results[:markdown]
+end
+```
+
+A page that can't be extracted, for example because the URL doesn't return an HTML document, is still a successful request. It is returned with the reason in `results[:error]` and no `markdown`.
+
+Use `output: 'md'` to get only the page's Markdown as a `String`:
+
+```ruby
+markdown = client.extract(url: 'https://example.com/', output: 'md')
 ```
 
 The same method exposes two additional modes:
 
-- `map` performs fast same-origin URL discovery via page links, `robots.txt`, and `sitemap.xml`, and returns a `urls` array.
-- `crawl` crawls pages on the same website up to `max_pages` / `max_depth` and returns a fully parsed JSON document for every visited page in a `pages` array.
+- `map` lists the website's URLs from page links and sitemaps, and returns a `urls` array. Set `include_sitemap: false` to skip the sitemaps and list only URLs linked from the page. Set `include_subdomains: true` to include other subdomains, such as `blog.example.com` when starting from `www.example.com`; this also applies to crawl mode.
+- `crawl` follows links on the same website up to `max_pages` / `max_depth` and returns the extracted pages in a `pages` array. Crawl mode consumes one search credit per successfully extracted page, including the starting page. `max_pages` defaults to `10` (maximum `100`), so a crawl without it can consume up to 10 credits.
 
 ```ruby
-# discover URLs of a website
-results = client.extract(url: 'https://example.com/', mode: 'map')
+# list the URLs of a website
+results = client.extract(url: 'https://books.toscrape.com/', mode: 'map')
 pp results[:urls]
 
-# crawl a website and parse every visited page
+# list only the URLs linked from the page, including other subdomains
+results = client.extract(url: 'https://books.toscrape.com/', mode: 'map', include_sitemap: false, include_subdomains: true)
+pp results[:urls]
+
+# crawl a website and extract every visited page
 results = client.extract(url: 'https://books.toscrape.com/', mode: 'crawl', max_pages: 3, max_depth: 1)
 pp results[:pages]
+```
+
+A `timeout` passed to `extract` is the Extract API fetch timeout in milliseconds. The client `timeout` is the HTTP timeout in seconds for the whole request, so raise it as well for slow pages or crawls:
+
+```ruby
+client = SerpApi::Client.new(api_key: ENV['SERPAPI_KEY'], timeout: 180)
+results = client.extract(url: 'https://example.com/', timeout: 60_000)
 ```
 
 To extract a page found in the results, pass its URL to `extract` again. Settings such as `device` or `include_tags` are not carried over, so pass them again if needed:
@@ -210,7 +258,7 @@ linked_page = client.extract(url: results[:inline_links].first[:link])
 
  * source code: [demo/demo_extract.rb](https://github.com/serpapi/serpapi-ruby/blob/master/demo/demo_extract.rb)
 
-> **Note:** URLs matching a website already covered by a dedicated SerpApi engine (such as Google, Bing, eBay, or Walmart search pages) are automatically redirected to that engine, and the response follows the matched engine's JSON structure.
+> **Note:** URLs of pages covered by a dedicated SerpApi engine (such as Google, Bing, eBay, or Walmart search pages) are redirected to that engine and return its results.
 
 [See documentation](https://serpapi.com/extract-api)
 

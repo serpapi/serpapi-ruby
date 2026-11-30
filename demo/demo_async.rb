@@ -49,7 +49,7 @@ company_list.each do |company|
   schedule_search.push(result[:search_metadata][:id])
 end
 
-puts "Last search submited at: #{result[:search_metadata][:created_at]}"
+puts "Last search submitted at: #{result[:search_metadata][:created_at]}"
 
 # wait for all requests to be completed
 puts 'wait 10s for all requests to be completed '
@@ -61,7 +61,7 @@ until schedule_search.empty?
   # extract client id
   search_id = schedule_search.pop
 
-  # retrieve client from the archive - blocker
+  # retrieve the search from the archive - returns immediately, even if the search is not finished
   search_archived = client.search_archive(search_id)
 
   # read original company name from the search parameters
