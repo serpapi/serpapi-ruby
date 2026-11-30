@@ -74,20 +74,18 @@ module SerpApi
       raise SerpApiError, 'params cannot be nil' if params.nil?
       raise SerpApiError, "params must be hash, not: #{params.class}" unless params.instance_of?(Hash)
 
-      # work on a copy so the caller's hash is never modified
-      # (dup, unlike clone, also returns an unfrozen copy of a frozen hash)
-      config = params.dup
-
       # store client HTTP request timeout
-      @timeout = config.delete(:timeout) || 120
+      @timeout = params[:timeout] || 120
       @timeout.freeze
 
       # enable HTTP persistent mode
-      @persistent = config.key?(:persistent) ? config.delete(:persistent) : true
+      @persistent = true
+      @persistent = params[:persistent] if params.key?(:persistent)
       @persistent.freeze
 
-      # set default query parameters
-      @params = config
+      # set default query parameters without the client only configuration keys
+      # (reject returns a new hash, so the caller's hash is never modified)
+      @params = params.reject { |key, _| [:timeout, :persistent].include?(key) }
 
       # track ruby library as a client for statistic purpose
       @params[:source] = 'serpapi-ruby:' << SerpApi::VERSION
