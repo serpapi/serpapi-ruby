@@ -40,6 +40,19 @@ describe 'SerpApi::Client constructor' do
     expect(client.params).not_to have_key(:persistent)
   end
 
+  it 'reads client options and defaults passed with String keys' do
+    config = { 'engine' => 'google', 'api_key' => 'test_key', 'timeout' => 10, 'persistent' => false }
+
+    client = SerpApi::Client.new(config)
+
+    expect(client.engine).to eq('google')
+    expect(client.api_key).to eq('test_key')
+    expect(client.timeout).to eq(10)
+    expect(client.persistent).to be false
+    expect(client.socket).to be_nil
+    expect(client.params).to eq('engine' => 'google', 'api_key' => 'test_key')
+  end
+
   it 'defaults to a 120 second timeout and persistent mode' do
     client = SerpApi::Client.new(engine: 'google', api_key: 'test_key')
 

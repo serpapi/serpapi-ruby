@@ -6,6 +6,7 @@
  * [Unreleased] Report the HTTP status instead of a JSON parse error for non-200 responses whose body is not JSON, such as a Cloudflare error page
  * [Unreleased] Raise `SerpApiError` instead of an `EncodingError` for responses whose body doesn't match the charset in their Content-Type
  * [Unreleased] Stop `Client.new` from modifying the params hash passed in, and accept frozen hashes
+ * [Unreleased] Read `api_key`, `engine`, `timeout`, `persistent`, and `symbolize_names` given with String keys, and stop sending a String `symbolize_names` key to the API
  * [Unreleased] Add native Extract API support via the `extract` method
  * [Unreleased] Apply the `timeout` option to persistent connections
  * [Unreleased] Add Image API support
