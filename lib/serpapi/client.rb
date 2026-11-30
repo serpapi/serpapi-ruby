@@ -29,13 +29,6 @@ module SerpApi
                 # HTTP.rb client
                 :socket
 
-    # User-Agent sent with every request so SerpApi can report library usage by version, Ruby runtime, and platform.
-    #
-    # @return [String] e.g. "serpapi-ruby/1.0.3 ruby/3.4.1 (darwin; arm64)"
-    def self.user_agent
-      "serpapi-ruby/#{SerpApi::VERSION} #{RUBY_ENGINE}/#{RUBY_ENGINE_VERSION} (#{Gem::Platform.local.os}; #{Gem::Platform.local.cpu})"
-    end
-
     # Constructor
     # The `Serpapi::Client` constructor takes a hash of options as input.
     #
@@ -284,6 +277,13 @@ module SerpApi
       @socket.close if @socket
     end
 
+    # User-Agent sent with every request so SerpApi can report library usage by version, Ruby runtime, and platform.
+    #
+    # @return [String] e.g. "serpapi-ruby/1.1.0 ruby/3.4.1 (darwin; arm64)"
+    def user_agent
+      "serpapi-ruby/#{SerpApi::VERSION} #{RUBY_ENGINE}/#{RUBY_ENGINE_VERSION} (#{Gem::Platform.local.os}; #{Gem::Platform.local.cpu})"
+    end
+
     def inspect
       masked_key = api_key && (api_key.length > 8 ? "#{api_key[..3]}****#{api_key[-4..]}" : '****')
       "#<#{self.class} @engine=#{engine} @timeout=#{timeout} @persistent=#{persistent} api_key=#{masked_key}>"
@@ -352,7 +352,7 @@ module SerpApi
 
     # @return [HTTP::Client] HTTP client with the request timeout and the library User-Agent
     def http_client
-      HTTP.timeout(timeout).headers('User-Agent' => self.class.user_agent)
+      HTTP.timeout(timeout).headers('User-Agent' => user_agent)
     end
 
     def response_decoder(response, default)

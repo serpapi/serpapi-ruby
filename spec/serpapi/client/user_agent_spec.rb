@@ -15,7 +15,7 @@ describe 'SerpApi client usage reporting' do
         stub_const('RUBY_ENGINE_VERSION', engine_version)
         allow(Gem::Platform).to receive(:local).and_return(Gem::Platform.new(platform))
 
-        expect(SerpApi::Client.user_agent).to eq(user_agent)
+        expect(SerpApi::Client.new(api_key: 'dummy_secret_key', persistent: false).user_agent).to eq(user_agent)
       end
     end
   end
@@ -36,7 +36,7 @@ describe 'SerpApi client usage reporting' do
 
         client.search(q: 'Coffee')
 
-        expect(sent.headers['User-Agent']).to eq(SerpApi::Client.user_agent)
+        expect(sent.headers['User-Agent']).to eq(client.user_agent)
         expect(URI.decode_www_form(sent.uri.query).to_h).to eq('api_key' => 'dummy_secret_key', 'q' => 'Coffee')
       end
     end
