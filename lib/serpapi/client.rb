@@ -91,16 +91,13 @@ module SerpApi
       # set default query parameters
       @params = params.clone || {}
 
-      # track ruby library as a client for statistic purpose
-      @params[:source] = 'serpapi-ruby:' << SerpApi::VERSION
-
       # ensure default parameter would not be modified later
       @params.freeze
 
       # create connection socket
       return unless persistent?
 
-      @socket = HTTP.timeout(timeout).persistent("https://#{BACKEND}")
+      @socket = http_client.persistent("https://#{BACKEND}")
     end
 
     # perform a search using SerpApi.com
@@ -280,6 +277,13 @@ module SerpApi
       @socket.close if @socket
     end
 
+    # User-Agent sent with every request so SerpApi can report library usage by version, Ruby runtime, and platform.
+    #
+    # @return [String] e.g. "serpapi-ruby/1.1.0 ruby/3.4.1 (darwin; arm64)"
+    def user_agent
+      "serpapi-ruby/#{SerpApi::VERSION} #{RUBY_ENGINE}/#{RUBY_ENGINE_VERSION} (#{Gem::Platform.local.os}; #{Gem::Platform.local.cpu})"
+    end
+
     def inspect
       masked_key = api_key && (api_key.length > 8 ? "#{api_key[..3]}****#{api_key[-4..]}" : '****')
       "#<#{self.class} @engine=#{engine} @timeout=#{timeout} @persistent=#{persistent} api_key=#{masked_key}>"
@@ -341,9 +345,14 @@ module SerpApi
     end
 
     def execute_request(method, endpoint, options)
-      client = persistent? ? @socket : HTTP.timeout(timeout)
+      client = persistent? ? @socket : http_client
       url = persistent? ? endpoint : "https://#{BACKEND}#{endpoint}"
       client.public_send(method, url, **options)
+    end
+
+    # @return [HTTP::Client] HTTP client with the request timeout and the library User-Agent
+    def http_client
+      HTTP.timeout(timeout).headers('User-Agent' => user_agent)
     end
 
     def response_decoder(response, default)
