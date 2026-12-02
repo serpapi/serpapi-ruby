@@ -187,9 +187,7 @@ module SerpApi
       raise SerpApiError, "params must be hash, not: #{params.class}" unless params.instance_of?(Hash)
       raise SerpApiError, 'url parameter is required by the extract API' if params[:url].to_s.empty? && params['url'].to_s.empty?
 
-      # also drop string-keyed engines; 'engine' => nil removes one inherited
-      # from the client defaults, since query compacts nil values
-      search(params.reject { |key, _| key.to_s == 'engine' }.merge('engine' => nil, engine: 'extract'))
+      search(params.reject { |key, _| key.to_s == 'engine' }.merge(engine: 'extract'))
     end
 
     # Get location using Location API
@@ -298,20 +296,25 @@ module SerpApi
     end
 
     # @param [Hash] params to merge with default parameters provided to the constructor.
-    # @return [Hash] merged query parameters after cleanup
+    # @return [Hash] merged query parameters after cleanup, with Symbol keys
     def query(params)
       raise SerpApiError, "params must be hash, not: #{params.class}" unless params.instance_of?(Hash)
 
-      # merge default params with custom params
-      q = @params.clone.merge(params)
-      q.delete('output') if params.key?(:output)
-      q.delete(:output) if params.key?('output') && !params.key?(:output)
+      # merge default params with custom params, which override a default
+      # given with either key type (String or Symbol)
+      q = symbolize_keys(@params).merge(symbolize_keys(params))
 
       # do not pollute default params with custom params
-      q.delete_if { |key, _| key.to_s == 'symbolize_names' }
+      q.delete(:symbolize_names)
 
       # delete empty key/value
       q.compact
+    end
+
+    # A String and a Symbol key name the same request parameter. When a hash has both,
+    # the Symbol key wins, as in #option.
+    def symbolize_keys(hash)
+      hash.reject { |key, _| key.is_a?(String) && hash.key?(key.to_sym) }.transform_keys(&:to_sym)
     end
 
     # @return [Boolean] HTTP session persistent enabled
@@ -396,7 +399,7 @@ module SerpApi
     end
 
     def parse_json(response, endpoint, params)
-      JSON.parse(response.body, symbolize_names: option(params, :symbolize_names, true))
+      JSON.parse(response.body, symbolize_names: option(params, :symbolize_names, option(@params, :symbolize_names, true)))
     rescue JSON::ParserError, EncodingError
       raise_parser_error(response, endpoint, params)
     end
