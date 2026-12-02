@@ -75,21 +75,16 @@ module SerpApi
       raise SerpApiError, "params must be hash, not: #{params.class}" unless params.instance_of?(Hash)
 
       # store client HTTP request timeout
-      @timeout = params[:timeout] || 120
+      @timeout = option(params, :timeout) || 120
       @timeout.freeze
 
       # enable HTTP persistent mode
-      @persistent = true
-      @persistent = params[:persistent] if params.key?(:persistent)
+      @persistent = option(params, :persistent, true)
       @persistent.freeze
 
-      # delete this client only configuration keys
-      %i[timeout persistent].each do |option|
-        params.delete(option) if params.key?(option)
-      end
-
-      # set default query parameters
-      @params = params.clone || {}
+      # set default query parameters without the client only configuration keys
+      # (reject returns a new hash, so the caller's hash is never modified)
+      @params = params.reject { |key, _| [:timeout, :persistent].any? { |name| name.to_s == key.to_s } }
 
       # ensure default parameter would not be modified later
       @params.freeze
@@ -264,12 +259,12 @@ module SerpApi
 
     # @return [String] default search engine
     def engine
-      @params[:engine]
+      option(@params, :engine)
     end
 
     # @return [String] api_key user secret API key as provided to the constructor
     def api_key
-      @params[:api_key]
+      option(@params, :api_key)
     end
 
     # close open connection if active
@@ -291,6 +286,11 @@ module SerpApi
 
     private
 
+    # Read an option passed with either a Symbol or a String key, the Symbol key first.
+    def option(hash, name, default = nil)
+      hash.fetch(name) { hash.fetch(name.to_s, default) }
+    end
+
     def force_output(params, format)
       return params unless params.is_a?(Hash)
 
@@ -308,7 +308,7 @@ module SerpApi
       q.delete(:output) if params.key?('output') && !params.key?(:output)
 
       # do not pollute default params with custom params
-      q.delete(:symbolize_names) if q.key?(:symbolize_names)
+      q.delete_if { |key, _| key.to_s == 'symbolize_names' }
 
       # delete empty key/value
       q.compact
@@ -396,7 +396,7 @@ module SerpApi
     end
 
     def parse_json(response, endpoint, params)
-      JSON.parse(response.body, symbolize_names: params.fetch(:symbolize_names, true))
+      JSON.parse(response.body, symbolize_names: option(params, :symbolize_names, true))
     rescue JSON::ParserError, EncodingError
       raise_parser_error(response, endpoint, params)
     end
