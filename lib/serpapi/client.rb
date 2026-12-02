@@ -356,7 +356,7 @@ module SerpApi
     end
 
     def response_decoder(response, default)
-      content_type = response.headers['Content-Type'].to_s.split(';').first
+      content_type = response.headers['Content-Type'].to_s.partition(';').first.strip.downcase
       CONTENT_TYPE_DECODERS.fetch(content_type, default)
     end
 
