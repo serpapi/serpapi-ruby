@@ -112,7 +112,7 @@ results = client.search(
 | `persistent` | `true` | Reuses the HTTP connection between requests. Call `client.close` when finished. |
 | `timeout` | `120` | Timeout in seconds for HTTP requests. |
 | `async` | `false` | Submits searches without waiting for them to complete. It can be set on the client or per search. |
-| `symbolize_names` | `true` | Returns JSON object keys as symbols. Pass `false` to a search to receive string keys. |
+| `symbolize_names` | `true` | Returns JSON object keys as symbols. Pass `false` to receive string keys. It can be set on the client or per search. |
 
 Search-engine-specific parameters can also be supplied when creating the client or calling `search`. Parameters passed to `search` override client defaults.
 

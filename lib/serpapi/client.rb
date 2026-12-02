@@ -396,7 +396,7 @@ module SerpApi
     end
 
     def parse_json(response, endpoint, params)
-      JSON.parse(response.body, symbolize_names: option(params, :symbolize_names, true))
+      JSON.parse(response.body, symbolize_names: option(params, :symbolize_names, option(@params, :symbolize_names, true)))
     rescue JSON::ParserError, EncodingError
       raise_parser_error(response, endpoint, params)
     end
