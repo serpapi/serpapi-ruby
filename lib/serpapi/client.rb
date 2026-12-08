@@ -72,7 +72,7 @@ module SerpApi
     #
     def initialize(params = {})
       raise SerpApiError, 'params cannot be nil' if params.nil?
-      raise SerpApiError, "params must be hash, not: #{params.class}" unless params.instance_of?(Hash)
+      raise SerpApiError, "params must be hash, not: #{params.class}" unless params.is_a?(Hash)
 
       # store client HTTP request timeout
       @timeout = option(params, :timeout) || 120
@@ -184,7 +184,7 @@ module SerpApi
     # @return [Hash|String] extraction results as a Hash, or a String for `output: 'md'` or `'html'`.
     # @raise [SerpApiError] if `url` is missing or the HTTP status is not 200.
     def extract(params = {})
-      raise SerpApiError, "params must be hash, not: #{params.class}" unless params.instance_of?(Hash)
+      raise SerpApiError, "params must be hash, not: #{params.class}" unless params.is_a?(Hash)
       raise SerpApiError, 'url parameter is required by the extract API' if params[:url].to_s.empty? && params['url'].to_s.empty?
 
       search(params.reject { |key, _| key.to_s == 'engine' }.merge(engine: 'extract'))
@@ -298,11 +298,13 @@ module SerpApi
     # @param [Hash] params to merge with default parameters provided to the constructor.
     # @return [Hash] merged query parameters after cleanup, with Symbol keys
     def query(params)
-      raise SerpApiError, "params must be hash, not: #{params.class}" unless params.instance_of?(Hash)
+      raise SerpApiError, "params must be hash, not: #{params.class}" unless params.is_a?(Hash)
 
       # merge default params with custom params, which override a default
-      # given with either key type (String or Symbol)
-      q = symbolize_keys(@params).merge(symbolize_keys(params))
+      # given with either key type (String or Symbol). to_h copies a Hash subclass to a plain Hash
+      # first: in ActiveSupport::HashWithIndifferentAccess, key? finds every String key by its Symbol,
+      # so symbolize_keys would drop them all
+      q = symbolize_keys(@params.to_h).merge(symbolize_keys(params.to_h))
 
       # do not pollute default params with custom params
       q.delete(:symbolize_names)
