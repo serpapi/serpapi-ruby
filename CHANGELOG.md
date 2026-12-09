@@ -1,4 +1,5 @@
 # Changelog
+ * [Unreleased] Allow `http` 6, which requires Ruby 3.2 or later. Older Rubies keep using `http` 5. With `http` 6, `Client#socket` is an `HTTP::Session` instead of an `HTTP::Client`
  * [Unreleased] Include the `LICENSE` file in the gem and link the source code, changelog, and issue tracker on RubyGems.org
  * [Unreleased] Accept Hash subclasses as params, such as the `ActiveSupport::HashWithIndifferentAccess` that Rails returns from `params.permit(...).to_h`
  * [Unreleased] Apply the client's `symbolize_names` default to JSON responses, including `search_archive`, `account`, and `upload_image`. Before, only a `symbolize_names` passed to a search was used #44

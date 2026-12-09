@@ -4,7 +4,7 @@ require 'stringio'
 # These specs stub HTTP::Client#perform, so they make no HTTP request to serpapi.com.
 describe 'query parameters' do
   let(:response) do
-    double(status: 200, body: '{}', headers: { 'Content-Type' => 'application/json' }, flush: nil)
+    double(status: 200, body: '{}', headers: { 'Content-Type' => 'application/json' }, cookies: [], flush: nil)
   end
   let(:requests) { [] }
 

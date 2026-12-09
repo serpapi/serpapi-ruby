@@ -170,7 +170,7 @@ describe 'SerpApi client with persitency enable' do
     expect(results.keys.size).to be > 5
     expect(results[:search_metadata][:id]).not_to be_nil
 
-    expect(client.close).to eq(:clean)
+    expect { client.close }.not_to raise_error
   end
 
   it 'handles API errors' do

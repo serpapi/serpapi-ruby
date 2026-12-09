@@ -3,7 +3,7 @@ source 'https://rubygems.org'
 gemspec
 
 group :development, :production do
-  gem 'http', '~> 5.2'
+  gem 'http', '>= 5.2', '< 7'
 end
 
 group :test, :development do

@@ -21,8 +21,7 @@ information.'
   }
   s.required_ruby_version = '>= 2.7'
 
-  # faraday
-  s.add_dependency 'http', '~> 5.2'
+  s.add_dependency 'http', '>= 5.2', '< 7'
 
   # development dependency
   s.add_development_dependency 'rake', '~> 13.2.1'

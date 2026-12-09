@@ -22,7 +22,7 @@ describe 'SerpApi client usage reporting' do
 
   describe 'requests' do
     let(:response) do
-      double(status: 200, body: '{}', headers: { 'Content-Type' => 'application/json' }, flush: nil)
+      double(status: 200, body: '{}', headers: { 'Content-Type' => 'application/json' }, cookies: [], flush: nil)
     end
 
     [true, false].each do |persistent|
