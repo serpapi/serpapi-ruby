@@ -7,6 +7,8 @@ group :development, :production do
 end
 
 group :test, :development do
+  # task runner for the Rakefile
+  gem 'rake', '~> 13.2.1'
   # code coloring for yard
   gem 'redcarpet'
   # documentation generation

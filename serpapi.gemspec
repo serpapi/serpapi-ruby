@@ -22,11 +22,4 @@ information.'
   s.required_ruby_version = '>= 2.7'
 
   s.add_dependency 'http', '>= 5.2', '< 7'
-
-  # development dependency
-  s.add_development_dependency 'rake', '~> 13.2.1'
-  s.add_development_dependency 'rspec', '~>3.11'
-  s.add_development_dependency 'yard', '~>0.9.28'
-  s.add_development_dependency 'rubocop', '~>1.75.7'
-  s.add_development_dependency 'csv'
 end
