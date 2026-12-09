@@ -10,10 +10,15 @@ Access a vast range of data, including web search results, local business listin
 information.'
   s.authors     = ['Victor Benarbia', 'Julien Khaleghy']
   s.email       = 'victor@serpapi.com'
-  s.files       = Dir['{lib}/serpapi.rb'] + Dir['{lib}/serpapi/*.rb']
+  s.files       = Dir['{lib}/serpapi.rb'] + Dir['{lib}/serpapi/*.rb'] + ['LICENSE']
   s.require_paths = ['lib']
   s.homepage    = 'https://github.com/serpapi/serpapi-ruby'
   s.license     = 'MIT'
+  s.metadata    = {
+    'source_code_uri' => 'https://github.com/serpapi/serpapi-ruby',
+    'changelog_uri' => 'https://github.com/serpapi/serpapi-ruby/blob/master/CHANGELOG.md',
+    'bug_tracker_uri' => 'https://github.com/serpapi/serpapi-ruby/issues'
+  }
   s.required_ruby_version = '>= 2.7'
 
   # faraday

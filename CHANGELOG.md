@@ -1,4 +1,5 @@
 # Changelog
+ * [Unreleased] Include the `LICENSE` file in the gem and link the source code, changelog, and issue tracker on RubyGems.org
  * [Unreleased] Accept Hash subclasses as params, such as the `ActiveSupport::HashWithIndifferentAccess` that Rails returns from `params.permit(...).to_h`
  * [Unreleased] Apply the client's `symbolize_names` default to JSON responses, including `search_archive`, `account`, and `upload_image`. Before, only a `symbolize_names` passed to a search was used #44
  * [Unreleased] Treat `symbolize_names: nil` like an omitted option: a search uses the client default, and the client returns Symbol keys. Before, `nil` passed to a search returned String keys
