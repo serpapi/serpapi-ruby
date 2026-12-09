@@ -56,7 +56,7 @@ end
 
 desc "format ruby code using rubocop"
 task :format do
-  sh('rubocop --auto-correct')
+  sh('rubocop --autocorrect')
 end
 
 desc 'install project dependencies'

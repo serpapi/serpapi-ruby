@@ -6,9 +6,9 @@ Layout/LineLength:
 Metrics/AbcSize:
   Max: 40
 
-# short clear method name 
+# method length is not a problem
 Metrics/MethodLength:
-  Max: 25
+  Max: 30
 
 # no performance implication
 Style/OptionalBooleanParameter:
@@ -25,10 +25,6 @@ Style/FrozenStringLiteralComment:
 # default complexity is low at 8
 Metrics/PerceivedComplexity:
   Max: 12
-
-# method length is not a problem
-MethodLength:
-  Max: 30
 
 # if works as well as safe navigation (&.)
 Style/SafeNavigation:
@@ -55,6 +51,11 @@ Metrics/ParameterLists:
 # this rule doesn't always work well with Ruby
 Layout/FirstHashElementIndentation:
   Enabled: false
+
+# keep the default exclusions (vendor, tmp, node_modules, .git) next to the ones below
+inherit_mode:
+  merge:
+    - Exclude
 
 AllCops:
   # hide message

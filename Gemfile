@@ -8,13 +8,13 @@ end
 
 group :test, :development do
   # task runner for the Rakefile
-  gem 'rake', '~> 13.2.1'
+  gem 'rake', '~> 13.0'
   # code coloring for yard
   gem 'redcarpet'
   # documentation generation
   gem 'yard', '~>0.9.28'
   # linter for ruby
-  gem 'rubocop', '~>1.75.7'
+  gem 'rubocop', '~>1.93.0'
   # test for ruby
   gem 'rspec', '~>3.11'
   # code coverage to monitor rspec tests
