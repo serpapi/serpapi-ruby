@@ -3,11 +3,8 @@ require_relative 'lib/serpapi/version'
 Gem::Specification.new do |s|
   s.name        = 'serpapi'
   s.version     = SerpApi::VERSION
-  s.summary     = 'Official Ruby library for SerpApi.com'
-  s.description = 'Integrate powerful search functionality into your Ruby application with SerpApi. SerpApi offers official
-support for Google, Google Maps, Google Shopping, Baidu, Yandex, Yahoo, eBay, App Stores, and more.
-Access a vast range of data, including web search results, local business listings, and product
-information.'
+  s.summary     = 'Official Ruby library for SerpApi'
+  s.description = 'Give your applications access to real-time search data from 200+ search engines and the ability to read any public page with our new Extract API. Access a vast range of data, including web search results, local business listings, and product information from Google, Google Maps, Google Shopping, Baidu, Yandex, Yahoo, eBay, App Store, and more.'
   s.authors     = ['Josef Strzibny', 'Victor Benarbia', 'Julien Khaleghy']
   s.email       = 'support@serpapi.com'
   s.files       = Dir['{lib}/serpapi.rb'] + Dir['{lib}/serpapi/*.rb'] + ['LICENSE']
@@ -20,6 +17,5 @@ information.'
     'bug_tracker_uri' => 'https://github.com/serpapi/serpapi-ruby/issues'
   }
   s.required_ruby_version = '>= 2.7'
-
   s.add_dependency 'http', '>= 5.2', '< 7'
 end
