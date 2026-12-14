@@ -438,9 +438,11 @@ module SerpApi
 
     # Raise TimeoutError or ConnectionError. Called from a rescue clause, so Ruby sets #cause to the original error.
     def raise_connection_error(error, endpoint, params, decoder)
-      # A persistent connection can be left waiting for the rest of a response, which makes
-      # every later request fail. Closing it makes the next request reconnect. This closes
-      # the HTTP.rb connection rather than calling #close, which ends the use of the client.
+      # HTTP.rb closes the connection when a request fails, but not when reading the body fails,
+      # because the body is read after the request returns. The connection then still waits for
+      # the rest of the response, and the next request fails. Closing it makes the next request
+      # reconnect. This closes the HTTP.rb connection rather than calling #close, which ends the
+      # use of the client.
       @socket&.close
 
       error_class, msg = error.is_a?(HTTP::TimeoutError) ? [TimeoutError, 'timed out'] : [ConnectionError, 'failed']

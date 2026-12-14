@@ -192,7 +192,7 @@ describe 'Connection error handling with a local server' do
   end
 
   # Before, the timeout was hidden by "HTTP::StateError: body is being streamed",
-  # and every later request failed because the connection was still waiting for the body.
+  # and the next request failed because the connection was still waiting for the body.
   it 'raises TimeoutError when the body stalls, and the next request reconnects' do
     requests = 0
     port = start_server(TCPServer.new('127.0.0.1', 0)) do |connection|
