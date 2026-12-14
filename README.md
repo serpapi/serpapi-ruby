@@ -31,21 +31,16 @@ bundle install
 [Create a SerpApi account](https://serpapi.com/users/sign_up?plan=free) to get your API key, then store it in an environment variable:
 
 ```bash
-export SERPAPI_KEY="your_api_key"
+export SERPAPI_API_KEY="your_api_key"
 ```
 
 Run a Google search and access the results as a Ruby `Hash`:
 
 ```ruby
-require "serpapi"
-require "pp"
+require 'serpapi'
 
-client = SerpApi::Client.new(
-  engine: "google",
-  api_key: ENV.fetch("SERPAPI_KEY")
-)
-
-results = client.search(q: "coffee")
+client = SerpApi::Client.new(engine: 'google', api_key: ENV['SERPAPI_API_KEY'])
+results = client.search(q: 'coffee')
 pp results[:organic_results]
 
 client.close
@@ -89,17 +84,17 @@ Set defaults when creating a client, then override search parameters in individu
 
 ```ruby
 client = SerpApi::Client.new(
-  api_key: ENV.fetch("SERPAPI_KEY"),
-  engine: "google",
-  hl: "en",
-  gl: "us",
+  api_key: ENV['SERPAPI_API_KEY'],
+  engine: 'google',
+  hl: 'en',
+  gl: 'us',
   persistent: true,
   timeout: 120
 )
 
 results = client.search(
-  q: "coffee",
-  gl: "gb",
+  q: 'coffee',
+  gl: 'gb',
   async: false,
   symbolize_names: true
 )
@@ -127,7 +122,7 @@ Here is an example of asynchronous searches using Ruby
 require 'serpapi'
 
 company_list = %w[meta amazon apple netflix google]
-client = SerpApi::Client.new(engine: 'google', async: true, persistent: true, api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(engine: 'google', async: true, persistent: true, api_key: ENV['SERPAPI_API_KEY'])
 schedule_search = Queue.new
 result = nil
 company_list.each do |company|
@@ -224,7 +219,7 @@ Get the main content of any public web page as Markdown, along with page informa
 ```ruby
 require 'serpapi'
 
-client = SerpApi::Client.new(api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(api_key: ENV['SERPAPI_API_KEY'])
 results = client.extract(url: 'https://example.com/')
 if results[:error]
   puts "Nothing extracted: #{results[:error]}"
@@ -264,7 +259,7 @@ pp results[:pages]
 A `timeout` passed to `extract` is the Extract API fetch timeout in milliseconds. The client `timeout` is the HTTP timeout in seconds for the whole request, so raise it as well for slow pages or crawls:
 
 ```ruby
-client = SerpApi::Client.new(api_key: ENV['SERPAPI_KEY'], timeout: 180)
+client = SerpApi::Client.new(api_key: ENV['SERPAPI_API_KEY'], timeout: 180)
 results = client.extract(url: 'https://example.com/', timeout: 60_000)
 ```
 
@@ -288,7 +283,7 @@ Scrape Google Shopping results with product names, prices, ratings, and merchant
 ```ruby
 require 'serpapi'
 
-client = SerpApi::Client.new(engine: 'google_shopping', api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(engine: 'google_shopping', api_key: ENV['SERPAPI_API_KEY'])
 results = client.search(q: 'Macbook M4')
 pp results[:shopping_results]
 ```
@@ -306,7 +301,7 @@ Scrape Google Images search results, including image URLs, thumbnails, titles, a
 ```ruby
 require 'serpapi'
 
-client = SerpApi::Client.new(engine: 'google_images', api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(engine: 'google_images', api_key: ENV['SERPAPI_API_KEY'])
 results = client.search(q: 'coffee')
 pp results[:images_results]
 ```
@@ -324,7 +319,7 @@ Upload an image with the Image API, then use its image ID in a Google Lens searc
 ```ruby
 require 'serpapi'
 
-client = SerpApi::Client.new(api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(api_key: ENV['SERPAPI_API_KEY'])
 upload = client.upload_image('./image.jpg')
 results = client.search(engine: 'google_lens', image_id: upload[:image_id])
 pp results[:visual_matches]
@@ -339,7 +334,7 @@ Track search interest over time and compare the popularity of search terms.
 ```ruby
 require 'serpapi'
 
-client = SerpApi::Client.new(engine: 'google_trends', api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(engine: 'google_trends', api_key: ENV['SERPAPI_API_KEY'])
 results = client.search(q: 'coffee', data_type: 'TIMESERIES')
 pp results[:interest_over_time]
 ```
@@ -358,7 +353,7 @@ require 'serpapi'
 
 outbound_date = (Date.today + 30).iso8601
 return_date = (Date.today + 37).iso8601
-client = SerpApi::Client.new(engine: 'google_flights', api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(engine: 'google_flights', api_key: ENV['SERPAPI_API_KEY'])
 results = client.search(
   departure_id: 'LAX',
   arrival_id: 'AUS',
@@ -378,7 +373,7 @@ The Google AI Mode API returns AI-generated answers with structured text blocks,
 ```ruby
 require 'serpapi'
 
-client = SerpApi::Client.new(engine: 'google_ai_mode', api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(engine: 'google_ai_mode', api_key: ENV['SERPAPI_API_KEY'])
 results = client.search(q: 'best coffee maker')
 pp results[:reconstructed_markdown]
 ```
@@ -392,7 +387,7 @@ Scrape Bing web search results, including organic results, ads, related searches
 ```ruby
 require 'serpapi'
 
-client = SerpApi::Client.new(engine: 'bing', api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(engine: 'bing', api_key: ENV['SERPAPI_API_KEY'])
 results = client.search(q: 'coffee')
 pp results[:organic_results]
 ```
@@ -406,7 +401,7 @@ Scrape DuckDuckGo search results, including organic results, ads, knowledge grap
 ```ruby
 require 'serpapi'
 
-client = SerpApi::Client.new(engine: 'duckduckgo', api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(engine: 'duckduckgo', api_key: ENV['SERPAPI_API_KEY'])
 results = client.search(q: 'coffee')
 pp results[:organic_results]
 ```
@@ -420,7 +415,7 @@ Scrape Baidu search results, including organic results, answer boxes, and relate
 ```ruby
 require 'serpapi'
 
-client = SerpApi::Client.new(engine: 'baidu', api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(engine: 'baidu', api_key: ENV['SERPAPI_API_KEY'])
 results = client.search(q: 'coffee')
 pp results[:organic_results]
 ```
@@ -436,7 +431,7 @@ Scrape Amazon product search results, including product names, prices, ratings, 
 ```ruby
 require 'serpapi'
 
-client = SerpApi::Client.new(engine: 'amazon', api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(engine: 'amazon', api_key: ENV['SERPAPI_API_KEY'])
 results = client.search(k: 'coffee')
 pp results[:organic_results]
 ```

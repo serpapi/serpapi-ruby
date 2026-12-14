@@ -17,7 +17,6 @@
 
 raise 'SERPAPI_KEY environment variable must be set' if ENV['SERPAPI_KEY'].nil?
 
-require 'pp'
 require 'serpapi'
 
 # client initialization, engine is set per call by the extract method

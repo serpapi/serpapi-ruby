@@ -162,7 +162,7 @@ module SerpApi
     # **Example:**
     #
     # ```ruby
-    # client = SerpApi::Client.new(api_key: ENV['SERPAPI_KEY'])
+    # client = SerpApi::Client.new(api_key: ENV['SERPAPI_API_KEY'])
     #
     # # scrape a single page
     # result = client.extract(url: 'https://example.com/')
@@ -226,7 +226,7 @@ module SerpApi
     # Retrieve search result from the Search Archive API
     #
     # ```ruby
-    # client = SerpApi::Client.new(engine: 'google', api_key: ENV['SERPAPI_KEY'])
+    # client = SerpApi::Client.new(engine: 'google', api_key: ENV['SERPAPI_API_KEY'])
     # results = client.search(q: 'Coffee', location: 'Portland')
     # search_id = results[:search_metadata][:id]
     # archive_search = client.search_archive(search_id)
