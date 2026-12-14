@@ -196,20 +196,20 @@ See [Status and Error Codes](https://serpapi.com/api-status-and-error-codes) for
 
 ### Connection errors
 
-When the request fails before SerpApi responds (for example, DNS resolution, a refused connection, or a TLS error), the client raises `SerpApi::ConnectionError`. When it takes longer than the client `timeout`, the client raises `SerpApi::TimeoutError`, a subclass of `ConnectionError`. Both are subclasses of `SerpApiError`, so `rescue SerpApi::SerpApiError` catches every failed request. They have no `response_status`, and the original error from HTTP.rb or OpenSSL is available as `cause`:
+When the request fails before a complete response is received (for example, DNS resolution, a refused connection, or a TLS error), the client raises `SerpApi::ConnectionError`. When it takes longer than the client `timeout`, the client raises `SerpApi::TimeoutError`, a subclass of `ConnectionError`. Both are subclasses of `SerpApiError`, so `rescue SerpApi::SerpApiError` catches every failed request. They have no `response_status`, and the original error from HTTP.rb or OpenSSL is available as `cause`:
 
 ```ruby
 begin
   results = client.search(q: "coffee")
 rescue SerpApi::TimeoutError => e
-  # retry later, or raise the client timeout
+  # retry later, or increase the client timeout
 rescue SerpApi::ConnectionError => e
   e.message # => "HTTP request failed: failed to connect: ... from url: https://serpapi.com/search"
   e.cause   # => #<HTTP::ConnectionError: failed to connect: ...>
 end
 ```
 
-A persistent connection is closed after a connection error, and the next request opens a new one.
+When a request doesn't complete, because of a connection error or because something like `Timeout.timeout` interrupted it, the client closes its persistent connection, and the next request opens a new one.
 
 > **Breaking change:** version 1.0.3 and earlier raised the HTTP.rb errors (`HTTP::ConnectionError`, `HTTP::TimeoutError`, ...) and `OpenSSL::SSL::SSLError` directly. If you rescued them, rescue `SerpApi::ConnectionError` and `SerpApi::TimeoutError` instead.
 

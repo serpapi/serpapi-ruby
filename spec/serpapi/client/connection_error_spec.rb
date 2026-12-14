@@ -11,7 +11,7 @@ describe 'Connection error handling' do
   end
 
   def json_response(status, body)
-    double(status: status, body: JSON.generate(body), headers: { 'Content-Type' => 'application/json' }, flush: nil)
+    double(status: status, body: JSON.generate(body), headers: { 'Content-Type' => 'application/json' })
   end
 
   it 'raises ConnectionError with the original error as cause' do
@@ -68,34 +68,32 @@ describe 'Connection error handling' do
     end
   end
 
-  it 'closes the persistent connection so the next request reconnects' do
+  it 'closes the persistent connection after a connection error' do
     allow(socket).to receive(:get).and_raise(HTTP::ConnectionError, 'failed to connect')
     expect(socket).to receive(:close)
 
     expect { client.search(q: 'coffee') }.to raise_error(SerpApi::ConnectionError)
   end
 
-  # The body is read lazily, after the request returned. Flushing a body that failed
-  # to read raises HTTP::StateError, which must not replace the original error.
-  it 'raises the original error when reading the body fails' do
+  # The body is read after the request returned. A connection that failed to read it
+  # still waits for the rest of the response.
+  it 'raises TimeoutError when reading the body times out, and closes the connection' do
     response = double(status: 200, headers: { 'Content-Type' => 'application/json' })
     allow(response).to receive(:body).and_raise(HTTP::TimeoutError, 'Read timed out after 120 seconds')
-    allow(response).to receive(:flush).and_raise(HTTP::StateError, 'body is being streamed')
     allow(socket).to receive(:get).with('/search', anything).and_return(response)
 
     expect {
       client.search(q: 'coffee')
     }.to raise_error(SerpApi::TimeoutError, /Read timed out after 120 seconds/)
-    expect(response).not_to have_received(:flush)
+    expect(socket).to have_received(:close)
   end
 
-  it 'still flushes the response after a successful request' do
-    response = json_response(200, search_metadata: { id: '1' })
-    allow(socket).to receive(:get).and_return(response)
+  it 'keeps the persistent connection after a complete response, including an error status' do
+    allow(socket).to receive(:get).and_return(json_response(200, search_metadata: { id: '1' }), json_response(401, error: 'Invalid API key.'))
 
-    client.search(q: 'coffee')
-
-    expect(response).to have_received(:flush)
+    expect(client.search(q: 'coffee')).to eq(search_metadata: { id: '1' })
+    expect { client.search(q: 'coffee') }.to raise_error(SerpApi::SerpApiError, /status: 401 error: Invalid API key/)
+    expect(socket).not_to have_received(:close)
   end
 
   it 'raises ConnectionError for image uploads' do
@@ -116,10 +114,14 @@ describe 'Connection error handling' do
     expect { client.search(q: 'coffee') }.to raise_error(SerpApi::ConnectionError, /failed to connect/)
   end
 
-  it 'does not wrap errors unrelated to the connection' do
-    expect {
-      client.upload_image('/nonexistent/image.png')
-    }.to raise_error(Errno::ENOENT)
+  it 'does not wrap other errors, and closes the connection when they interrupt reading the body' do
+    app_timeout = Class.new(StandardError)
+    response = double(status: 200, headers: { 'Content-Type' => 'application/json' })
+    allow(response).to receive(:body).and_raise(app_timeout)
+    allow(socket).to receive(:get).and_return(response)
+
+    expect { client.search(q: 'coffee') }.to raise_error(app_timeout)
+    expect(socket).to have_received(:close)
   end
 end
 
@@ -158,6 +160,31 @@ describe 'Connection error handling with a local server' do
     end
   end
 
+  # Responds with an empty JSON object, or stops in the middle of the body for q=stall
+  def start_stalling_server
+    start_server(TCPServer.new('127.0.0.1', 0)) do |connection|
+      stall = false
+      while (line = connection.gets)
+        stall ||= line.include?('q=stall')
+        next unless line == "\r\n"
+
+        if stall
+          connection.write "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{\"search"
+          sleep
+        else
+          connection.write "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}"
+        end
+      end
+    end
+  end
+
+  # The client connects to https://serpapi.com; use a plain HTTP persistent connection to the local server.
+  def local_client(port, timeout:)
+    client = SerpApi::Client.new(api_key: 'test-key', engine: 'google', timeout: timeout)
+    client.instance_variable_set(:@socket, client.send(:http_client).persistent("http://127.0.0.1:#{port}"))
+    client
+  end
+
   before do
     @servers = []
     @threads = []
@@ -194,27 +221,28 @@ describe 'Connection error handling with a local server' do
   # Before, the timeout was hidden by "HTTP::StateError: body is being streamed",
   # and the next request failed because the connection was still waiting for the body.
   it 'raises TimeoutError when the body stalls, and the next request reconnects' do
-    requests = 0
-    port = start_server(TCPServer.new('127.0.0.1', 0)) do |connection|
-      while (line = connection.gets)
-        next unless line == "\r\n"
+    client = local_client(start_stalling_server, timeout: 1)
 
-        requests += 1
-        if requests == 1
-          connection.write "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{\"search"
-          sleep
-        else
-          connection.write "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}"
-        end
-      end
-    end
-    client = SerpApi::Client.new(api_key: 'test-key', engine: 'google', timeout: 1)
-    # The client connects to https://serpapi.com; use a plain HTTP persistent connection to the local server.
-    client.instance_variable_set(:@socket, client.send(:http_client).persistent("http://127.0.0.1:#{port}"))
-
-    expect { client.search(q: 'coffee') }.to raise_error(SerpApi::TimeoutError) do |error|
+    expect { client.search(q: 'stall') }.to raise_error(SerpApi::TimeoutError) do |error|
       expect(error.cause).to be_a(HTTP::TimeoutError)
     end
+    expect(client.search(q: 'coffee')).to eq({})
+  end
+
+  # Before, HTTP::StateError replaced the error of Timeout.timeout (http 6, or a StandardError class
+  # given to Timeout.timeout), and the next request failed because the connection was still waiting for the body.
+  it 'raises Timeout::Error when Timeout.timeout interrupts the body, and the next request reconnects' do
+    client = local_client(start_stalling_server, timeout: 5)
+
+    expect { Timeout.timeout(0.5) { client.search(q: 'stall') } }.to raise_error(Timeout::Error)
+    expect(client.search(q: 'coffee')).to eq({})
+  end
+
+  it 'raises the error class given to Timeout.timeout, and the next request reconnects' do
+    client = local_client(start_stalling_server, timeout: 5)
+    app_timeout = Class.new(StandardError)
+
+    expect { Timeout.timeout(0.5, app_timeout) { client.search(q: 'stall') } }.to raise_error(app_timeout)
     expect(client.search(q: 'coffee')).to eq({})
   end
 end
