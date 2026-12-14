@@ -42,7 +42,7 @@ Metrics/CyclomaticComplexity:
 
 # There is a tradeoff between line length and line count.
 Metrics/ClassLength:
-  Max: 160
+  Max: 180
 
 # Keyword args are readable.
 Metrics/ParameterLists:

@@ -19,6 +19,9 @@ module SerpApi
     # SerpApi errors are JSON even when HTML or Markdown output was requested.
     # Decode the actual Content-Type so JSON responses become Hashes.
     CONTENT_TYPE_DECODERS = { 'application/json' => :json, 'text/html' => :html, 'text/markdown' => :md }.freeze
+    # Errors raised when a request fails before a complete response is received.
+    # HTTP.rb wraps socket errors in HTTP::Error, but not TLS errors such as an invalid certificate.
+    CONNECTION_ERRORS = [HTTP::Error, OpenSSL::SSL::SSLError].freeze
 
     # HTTP timeout requests
     attr_reader :timeout,
@@ -333,6 +336,10 @@ module SerpApi
     def get(endpoint, decoder = :json, params = {})
       response = execute_request(:get, endpoint, params: query(params))
       handle_response(response, response_decoder(response, decoder), endpoint, params)
+    rescue *CONNECTION_ERRORS => e
+      # Flushing a body that failed to read raises HTTP::StateError, which would replace this error.
+      response = nil
+      raise_connection_error(e, endpoint, params, decoder)
     ensure
       response&.flush if persistent?
     end
@@ -347,6 +354,8 @@ module SerpApi
     def post(endpoint, decoder = :json, params = {}, form = {})
       response = execute_request(:post, endpoint, form: query(params).merge(form))
       handle_response(response, decoder, endpoint, params)
+    rescue *CONNECTION_ERRORS => e
+      raise_connection_error(e, endpoint, params, decoder)
     end
 
     def execute_request(method, endpoint, options)
@@ -425,6 +434,20 @@ module SerpApi
     # Read a JSON value whether keys were symbolized or not (`symbolize_names: false`).
     def json_value(data, key)
       data.fetch(key) { data[key.to_s] } if data.is_a?(Hash)
+    end
+
+    # Raise TimeoutError or ConnectionError. Called from a rescue clause, so Ruby sets #cause to the original error.
+    def raise_connection_error(error, endpoint, params, decoder)
+      # A persistent connection can be left waiting for the rest of a response, which makes
+      # every later request fail. Closing it makes the next request reconnect.
+      close
+
+      error_class, msg = error.is_a?(HTTP::TimeoutError) ? [TimeoutError, 'timed out'] : [ConnectionError, 'failed']
+      raise error_class.new(
+        "HTTP request #{msg}: #{error.message} from url: https://#{BACKEND}#{endpoint}",
+        search_params: params,
+        decoder: decoder
+      )
     end
 
     def raise_parser_error(response, endpoint, params)

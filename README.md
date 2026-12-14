@@ -110,7 +110,7 @@ results = client.search(
 | `api_key` | None | Your SerpApi API key. Use an environment variable rather than committing it to source control. |
 | `engine` | None | The search engine used by default, such as `google` or `google_maps`. |
 | `persistent` | `true` | Reuses the HTTP connection between requests. Call `client.close` when finished. |
-| `timeout` | `120` | Timeout in seconds for HTTP requests. |
+| `timeout` | `120` | Timeout in seconds for HTTP requests. A request that takes longer raises `SerpApi::TimeoutError` (see [Connection errors](#connection-errors)). |
 | `async` | `false` | Submits searches without waiting for them to complete. It can be set on the client or per search. |
 | `symbolize_names` | `true` | Returns JSON object keys as symbols. Pass `false` to receive string keys. It can be set on the client or per search. |
 
@@ -168,7 +168,7 @@ This code shows a simple solution to batch searches asynchronously into a [queue
 
 ## Error handling
 
-`SerpApi::SerpApiError` is raised when a request fails, that is when the HTTP status is not `200` (for example, an invalid API key, a missing parameter, or no searches left), or when a successful JSON response can't be parsed. The error includes the details returned by SerpApi:
+`SerpApi::SerpApiError` is raised when a request fails, that is when the HTTP status is not `200` (for example, an invalid API key, a missing parameter, or no searches left), when a successful JSON response can't be parsed, or when SerpApi can't be reached (see [Connection errors](#connection-errors)). For a failed response, the error includes the details returned by SerpApi:
 
 ```ruby
 begin
@@ -193,6 +193,25 @@ The same applies to `search_archive`, so you can retrieve the metadata of archiv
 > **Breaking change:** with the default symbol keys, version 1.0.3 and earlier raised `SerpApiError` for any response with an `error` key, including searches with empty results. If you rescued `SerpApiError` to detect empty results, check `results[:error]` instead. With `symbolize_names: false`, searches with empty results were already returned, with the message in `results["error"]`.
 
 See [Status and Error Codes](https://serpapi.com/api-status-and-error-codes) for the full list of statuses.
+
+### Connection errors
+
+When the request fails before SerpApi responds (for example, DNS resolution, a refused connection, or a TLS error), the client raises `SerpApi::ConnectionError`. When it takes longer than the client `timeout`, the client raises `SerpApi::TimeoutError`, a subclass of `ConnectionError`. Both are subclasses of `SerpApiError`, so `rescue SerpApi::SerpApiError` catches every failed request. They have no `response_status`, and the original error from HTTP.rb or OpenSSL is available as `cause`:
+
+```ruby
+begin
+  results = client.search(q: "coffee")
+rescue SerpApi::TimeoutError => e
+  # retry later, or raise the client timeout
+rescue SerpApi::ConnectionError => e
+  e.message # => "HTTP request failed: failed to connect: ... from url: https://serpapi.com/search"
+  e.cause   # => #<HTTP::ConnectionError: failed to connect: ...>
+end
+```
+
+A persistent connection is closed after a connection error, and the next request opens a new one.
+
+> **Breaking change:** version 1.0.3 and earlier raised the HTTP.rb errors (`HTTP::ConnectionError`, `HTTP::TimeoutError`, ...) and `OpenSSL::SSL::SSLError` directly. If you rescued them, rescue `SerpApi::ConnectionError` and `SerpApi::TimeoutError` instead.
 
 ## Examples
 
