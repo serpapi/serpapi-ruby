@@ -19,6 +19,9 @@ module SerpApi
     # SerpApi errors are JSON even when HTML or Markdown output was requested.
     # Decode the actual Content-Type so JSON responses become Hashes.
     CONTENT_TYPE_DECODERS = { 'application/json' => :json, 'text/html' => :html, 'text/markdown' => :md }.freeze
+    # Errors raised when a request fails before a complete response is received.
+    # HTTP.rb wraps socket errors in HTTP::Error, but not TLS errors such as an invalid certificate.
+    CONNECTION_ERRORS = [HTTP::Error, OpenSSL::SSL::SSLError].freeze
 
     # HTTP timeout requests
     attr_reader :timeout,
@@ -333,8 +336,8 @@ module SerpApi
     def get(endpoint, decoder = :json, params = {})
       response = execute_request(:get, endpoint, params: query(params))
       handle_response(response, response_decoder(response, decoder), endpoint, params)
-    ensure
-      response&.flush if persistent?
+    rescue *CONNECTION_ERRORS => e
+      raise_connection_error(e, endpoint, params, decoder)
     end
 
     # Perform an HTTP POST request with a multipart/form-data body
@@ -347,12 +350,26 @@ module SerpApi
     def post(endpoint, decoder = :json, params = {}, form = {})
       response = execute_request(:post, endpoint, form: query(params).merge(form))
       handle_response(response, decoder, endpoint, params)
+    rescue *CONNECTION_ERRORS => e
+      raise_connection_error(e, endpoint, params, decoder)
     end
 
+    # Send the request and read the whole response body.
+    # HTTP.rb closes the connection when a request fails, but not when reading the body fails or is
+    # interrupted, for example by Timeout.timeout, because the body is read after the request returns.
+    # The connection then still waits for the rest of the response, and the next request fails.
+    # Closing it makes the next request reconnect. This must be an ensure clause: in Ruby 3.2 and
+    # earlier, Timeout.timeout interrupts with throw, which skips rescue clauses.
     def execute_request(method, endpoint, options)
+      completed = false
       client = persistent? ? @socket : http_client
       url = persistent? ? endpoint : "https://#{BACKEND}#{endpoint}"
-      client.public_send(method, url, **options)
+      response = client.public_send(method, url, **options)
+      response.body.to_s
+      completed = true
+      response
+    ensure
+      @socket&.close unless completed
     end
 
     # @return [HTTP::Client] HTTP client with the request timeout and the library User-Agent
@@ -425,6 +442,16 @@ module SerpApi
     # Read a JSON value whether keys were symbolized or not (`symbolize_names: false`).
     def json_value(data, key)
       data.fetch(key) { data[key.to_s] } if data.is_a?(Hash)
+    end
+
+    # Raise TimeoutError or ConnectionError. Called from a rescue clause, so Ruby sets #cause to the original error.
+    def raise_connection_error(error, endpoint, params, decoder)
+      error_class, msg = error.is_a?(HTTP::TimeoutError) ? [TimeoutError, 'timed out'] : [ConnectionError, 'failed']
+      raise error_class.new(
+        "HTTP request #{msg}: #{error.message} from url: https://#{BACKEND}#{endpoint}",
+        search_params: params,
+        decoder: decoder
+      )
     end
 
     def raise_parser_error(response, endpoint, params)

@@ -79,4 +79,14 @@ module SerpApi
       value
     end
   end
+
+  # Raised when the request to SerpApi fails before a complete response is received:
+  # DNS resolution, the connection, the TLS handshake, or reading the response failed.
+  # The original error from HTTP.rb or OpenSSL is available as #cause, and its message is included.
+  # #response_status is nil.
+  class ConnectionError < SerpApiError; end
+
+  # Raised when the request to SerpApi times out (see the client `timeout` option).
+  # The original HTTP::TimeoutError is available as #cause.
+  class TimeoutError < ConnectionError; end
 end
