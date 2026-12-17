@@ -59,7 +59,7 @@ Here's the list of the main features for the SerpApi Ruby SDK:
 - [Asynchronous searches](./demo/demo_async.rb) for submitting non-blocking jobs and retrieving completed results from the Search Archive API
 - [Persistent connections and connection pooling](./demo/demo_thread_pool.rb) for reusing HTTP connections across searches
 - Configurable HTTP timeouts
-- JSON, token-efficient Markdown, or raw HTML output formats
+- [JSON, token-efficient Markdown, or raw HTML output formats](#output-formats)
 - Symbolized or string JSON keys
 
 ## Configuration
@@ -83,12 +83,37 @@ page = client.extract(url: 'https://example.com/')
 | --- | --- | --- |
 | `api_key` | None | Your SerpApi API key. Use an environment variable rather than committing it to source control. |
 | `engine` | None | The search engine used by `search`, such as `google` or `google_maps`. `extract` always uses the Extract API. |
+| `output` | `json` | `json` returns a `Hash`, while `md` (Markdown) and `html` return a `String`. It can be set on the client or per call. See [Output formats](#output-formats). |
 | `persistent` | `true` | Reuses the HTTP connection between requests. Use one client per thread, and call `client.close` to release the connection when you no longer need the client. |
 | `timeout` | `120` | Timeout in seconds for HTTP requests. A request that takes longer raises `SerpApi::TimeoutError`. |
 | `async` | `false` | Submits searches without waiting for them to complete. It can be set on the client or per search. |
 | `symbolize_names` | `true` | Returns JSON object keys as symbols. Pass `false` to receive string keys. It can be set on the client or per call. |
 
 API parameters, such as `hl` and `gl` for Google, can also be supplied when creating the client or in each call. Parameters passed to `search` or `extract` override client defaults.
+
+### Output formats
+
+You can request data from any engine in three formats; JSON, Markdown, and HTML.
+
+`search` returns JSON results as a Ruby `Hash`. Use `md` for token-efficient Markdown optimized for LLMs and AI agents, or `html` for the raw search-engine HTML. Both return a `String`:
+
+```ruby
+results = client.search(q: 'coffee')
+markdown = client.md(q: 'coffee')
+raw_html = client.html(q: 'coffee')
+```
+
+`extract` also returns a `Hash`. Pass `output: 'md'` to get only the page's Markdown as a `String`:
+
+```ruby
+markdown = client.extract(url: 'https://example.com/', output: 'md')
+```
+
+Archived searches are available in the same formats with `client.search_archive(search_id)`, `client.search_archive(search_id, :md)`, or `client.search_archive(search_id, :html)`.
+
+Learn more about [SerpApi Markdown output](https://serpapi.com/markdown-output).
+
+### Timeouts
 
 The client `timeout` is not the same as the `timeout` parameter of `extract`. The client `timeout` is in seconds and covers the whole HTTP request. The `extract` `timeout` is in milliseconds and sets how long the Extract API waits for the page. Raise the client `timeout` for slow pages and crawls:
 
