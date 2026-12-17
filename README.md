@@ -265,13 +265,6 @@ end
 
 When a request doesn't complete, because of a connection error or because something like `Timeout.timeout` interrupted it, the client closes its persistent connection, and the next request opens a new one.
 
-### Upgrading
-
-Here are important changes from the previous 1.x version:
-
-- Searches with empty results no longer raise `SerpApiError` with the default symbol keys. If you rescued `SerpApiError` to detect them, check `results[:error]` instead. With `symbolize_names: false`, they were already returned, with the message in `results["error"]`.
-- Connection failures and timeouts no longer raise the HTTP.rb errors (`HTTP::ConnectionError`, `HTTP::TimeoutError`, ...) or `OpenSSL::SSL::SSLError` directly. If you rescued them, rescue `SerpApi::ConnectionError` and `SerpApi::TimeoutError` instead.
-
 ## Documentation
 
 Browse the [Search API documentation](https://serpapi.com/search-engine-apis) for all supported engines and their parameters, and the [Extract API documentation](https://serpapi.com/extract-api) for its modes and options. Use the [Playground](https://serpapi.com/playground) to build a request and generate Ruby code.
@@ -282,6 +275,13 @@ Additional SDK resources:
 - [Ruby SDK API reference](https://rubydoc.info/github/serpapi/serpapi-ruby/master)
 - [RubyGems package](https://rubygems.org/gems/serpapi)
 - [SerpApi status](https://serpapi.com/status)
+
+## Upgrading
+
+Here are important changes from the previous 1.x version:
+
+- Searches with empty results no longer raise `SerpApiError` with the default symbol keys. If you rescued `SerpApiError` to detect them, check `results[:error]` instead. With `symbolize_names: false`, they were already returned, with the message in `results["error"]`.
+- Connection failures and timeouts no longer raise the HTTP.rb errors (`HTTP::ConnectionError`, `HTTP::TimeoutError`, ...) or `OpenSSL::SSL::SSLError` directly. If you rescued them, rescue `SerpApi::ConnectionError` and `SerpApi::TimeoutError` instead.
 
 ## Performance
 
