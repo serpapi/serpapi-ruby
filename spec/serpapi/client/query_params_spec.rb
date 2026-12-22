@@ -58,7 +58,7 @@ describe 'query parameters' do
   end
 
   %i[json html md].each do |format|
-    it "requests a #{format.inspect} archive without the client default output" do
+    it "requests a #{format.inspect} archive over the client default output" do
       client = SerpApi::Client.new(output: 'md', api_key: 'test-key', persistent: false)
 
       client.search_archive('archive-id', format)
@@ -66,5 +66,22 @@ describe 'query parameters' do
       expect(requests.last.uri.path).to eq("/searches/archive-id.#{format}")
       expect(sent_query).to contain_exactly(%w[api_key test-key])
     end
+  end
+
+  [[{ output: 'html' }, 'html'], [{ 'output' => :md }, 'md'], [{}, 'json']].each do |defaults, format|
+    it "requests a #{format} archive without a format and client defaults #{defaults.inspect}" do
+      client = SerpApi::Client.new(defaults.merge(api_key: 'test-key', persistent: false))
+
+      client.search_archive('archive-id')
+
+      expect(requests.last.uri.path).to eq("/searches/archive-id.#{format}")
+      expect(sent_query).to contain_exactly(%w[api_key test-key])
+    end
+  end
+
+  it 'rejects an archive format from an unsupported client default output' do
+    client = SerpApi::Client.new(output: 'xml', api_key: 'test-key', persistent: false)
+
+    expect { client.search_archive('archive-id') }.to raise_error(SerpApi::SerpApiError, /format must be/)
   end
 end
