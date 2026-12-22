@@ -95,7 +95,7 @@ API parameters, such as `hl` and `gl` for Google, can also be supplied when crea
 
 You can request data from any engine in three formats; JSON, Markdown, and HTML.
 
-`search` returns JSON results as a Ruby `Hash`. Use `md` for token-efficient Markdown optimized for LLMs and AI agents, or `html` for the raw search-engine HTML. Both return a `String`:
+`search` returns JSON results as a Ruby `Hash` by default. Use `md` for token-efficient Markdown optimized for LLMs and AI agents, or `html` for the raw search-engine HTML. Both return a `String`:
 
 ```ruby
 results = client.search(q: 'coffee')
@@ -103,7 +103,7 @@ markdown = client.md(q: 'coffee')
 raw_html = client.html(q: 'coffee')
 ```
 
-`extract` also returns a `Hash`. Pass `output: 'md'` to get only the page's Markdown as a `String`:
+`extract` also returns a `Hash` by default. Pass `output: 'md'` to get only the page's Markdown as a `String`:
 
 ```ruby
 markdown = client.extract(url: 'https://example.com/', output: 'md')
