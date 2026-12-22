@@ -56,4 +56,15 @@ describe 'query parameters' do
     requests.last.body.each { |chunk| body << chunk }
     expect(body.scan(/name="api_key"\r\n\r\n(.*?)\r\n/)).to eq([['call-key']])
   end
+
+  %i[json html md].each do |format|
+    it "requests a #{format.inspect} archive without the client default output" do
+      client = SerpApi::Client.new(output: 'md', api_key: 'test-key', persistent: false)
+
+      client.search_archive('archive-id', format)
+
+      expect(requests.last.uri.path).to eq("/searches/archive-id.#{format}")
+      expect(sent_query).to contain_exactly(%w[api_key test-key])
+    end
+  end
 end

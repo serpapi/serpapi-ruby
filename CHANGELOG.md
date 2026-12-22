@@ -6,6 +6,7 @@
 * Include the `LICENSE` file in the gem and link the source code, changelog, and issue tracker on RubyGems.org
 * Accept Hash subclasses as params, such as the `ActiveSupport::HashWithIndifferentAccess` that Rails returns from `params.permit(...).to_h`
 * Apply the client's `symbolize_names` default to JSON responses, including `search_archive`, `account`, and `upload_image`. Before, only a `symbolize_names` passed to a search was used #44
+* Return `search_archive` results in the requested format when the client has an `output` default. Before, a client created with `output: 'md'` returned Markdown for `search_archive(id, :json)` and `search_archive(id, :html)`
 * Treat `symbolize_names: nil` like an omitted option: a search uses the client default, and the client returns Symbol keys. Before, `nil` passed to a search returned String keys
 * Override client defaults with search parameters given with the other key type (String or Symbol). Before, both values were sent, and a `nil` didn't remove the default #45
 * Identify the library, Ruby runtime, and platform in the `User-Agent` header (e.g. `serpapi-ruby/1.1.0 ruby/3.4.1 (darwin; arm64)`) instead of the `source` query parameter

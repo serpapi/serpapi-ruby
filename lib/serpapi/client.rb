@@ -243,7 +243,9 @@ module SerpApi
     def search_archive(search_id, format = :json)
       raise SerpApiError, 'format must be json, html, or md' unless [:json, :html, :md].include?(format)
 
-      get("/searches/#{search_id}.#{format}", format)
+      # The format is set by the path extension. A client-level `output` default sent along
+      # would take precedence over it, so remove it.
+      get("/searches/#{search_id}.#{format}", format, output: nil)
     end
 
     # Get account information using Account API
