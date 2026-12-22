@@ -13,7 +13,6 @@
 # Run the script in a terminal:
 # ruby demo_suggest.rb
 require 'serpapi'
-require 'pp'
 
 raise 'SERPAPI_KEY environment variable must be set' if ENV['SERPAPI_KEY'].nil?
 
