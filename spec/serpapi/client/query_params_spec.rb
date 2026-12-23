@@ -68,7 +68,7 @@ describe 'query parameters' do
     end
   end
 
-  [[{ output: 'html' }, 'html'], [{ 'output' => :md }, 'md'], [{}, 'json']].each do |defaults, format|
+  [[{ output: 'html' }, 'html'], [{ 'output' => :md }, 'md'], [{ output: 'MD' }, 'md'], [{}, 'json']].each do |defaults, format|
     it "requests a #{format} archive without a format and client defaults #{defaults.inspect}" do
       client = SerpApi::Client.new(defaults.merge(api_key: 'test-key', persistent: false))
 

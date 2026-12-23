@@ -241,7 +241,7 @@ module SerpApi
     # @return [String|Hash] raw HTML, Markdown, or JSON / Hash
     # @raise [SerpApiError] if the HTTP status is not 200.
     def search_archive(search_id, format = nil)
-      format = (format || option(@params, :output) || :json).to_s
+      format = (format || option(@params, :output) || :json).to_s.downcase
       raise SerpApiError, 'format must be json, html, or md' unless %w[json html md].include?(format)
 
       # The path extension sets the format. An `output` query parameter would take precedence
