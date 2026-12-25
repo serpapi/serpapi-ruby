@@ -64,24 +64,64 @@ describe 'query parameters' do
       client.search_archive('archive-id', format)
 
       expect(requests.last.uri.path).to eq("/searches/archive-id.#{format}")
-      expect(sent_query).to contain_exactly(%w[api_key test-key])
+      expect(sent_query).to contain_exactly(%w[api_key test-key], ['output', format.to_s])
     end
   end
 
-  [[{ output: 'html' }, 'html'], [{ 'output' => :md }, 'md'], [{ output: 'MD' }, 'md'], [{}, 'json']].each do |defaults, format|
-    it "requests a #{format} archive without a format and client defaults #{defaults.inspect}" do
-      client = SerpApi::Client.new(defaults.merge(api_key: 'test-key', persistent: false))
+  %w[html MD json_with_pixel_position].each do |output|
+    it "sends the client default output #{output} with an archive request without a format" do
+      client = SerpApi::Client.new(output: output, api_key: 'test-key', persistent: false)
 
       client.search_archive('archive-id')
 
-      expect(requests.last.uri.path).to eq("/searches/archive-id.#{format}")
-      expect(sent_query).to contain_exactly(%w[api_key test-key])
+      expect(sent_query).to contain_exactly(%w[api_key test-key], ['output', output])
     end
   end
 
-  it 'rejects an archive format from an unsupported client default output' do
-    client = SerpApi::Client.new(output: 'xml', api_key: 'test-key', persistent: false)
+  it 'requests a JSON archive without a format and a client default output' do
+    client = SerpApi::Client.new(api_key: 'test-key', persistent: false)
 
-    expect { client.search_archive('archive-id') }.to raise_error(SerpApi::SerpApiError, /format must be/)
+    client.search_archive('archive-id')
+
+    expect(requests.last.uri.path).to eq('/searches/archive-id.json')
+    expect(sent_query).to contain_exactly(%w[api_key test-key])
+  end
+
+  [false, 'md', :xml].each do |format|
+    it "rejects the archive format #{format.inspect}" do
+      client = SerpApi::Client.new(api_key: 'test-key', persistent: false)
+
+      expect { client.search_archive('archive-id', format) }.to raise_error(SerpApi::SerpApiError, /format must be/)
+      expect(requests).to be_empty
+    end
+  end
+
+  context 'when the response has no Content-Type' do
+    let(:response) { double(status: 200, body: '{}', headers: {}, cookies: [], flush: nil) }
+
+    { json: {}, html: '{}', md: '{}' }.each do |format, result|
+      it "decodes a #{format.inspect} archive in the requested format" do
+        client = SerpApi::Client.new(output: 'md', api_key: 'test-key', persistent: false)
+
+        expect(client.search_archive('archive-id', format)).to eq(result)
+      end
+    end
+  end
+
+  context 'when an archive request fails' do
+    let(:response) { double(status: 404, body: '{}', headers: {}, cookies: [], flush: nil) }
+    let(:client) { SerpApi::Client.new(api_key: 'test-key', persistent: false) }
+
+    it 'reports no search params without a format' do
+      expect { client.search_archive('archive-id') }.to raise_error(SerpApi::SerpApiError) { |error|
+        expect(error).to have_attributes(search_params: {}, decoder: :json)
+      }
+    end
+
+    it 'reports the requested format' do
+      expect { client.search_archive('archive-id', :md) }.to raise_error(SerpApi::SerpApiError) { |error|
+        expect(error).to have_attributes(search_params: { output: :md }, decoder: :md)
+      }
+    end
   end
 end

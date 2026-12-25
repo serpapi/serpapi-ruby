@@ -237,16 +237,14 @@ module SerpApi
     # Archived searches with empty results are returned with a top-level `error` key instead of raising.
     #
     # @param [String|Integer] search_id from original search `results[:search_metadata][:id]`
-    # @param [Symbol] format :json, :html, or :md [default: the client `output`, or :json]
+    # @param [Symbol, nil] format :json, :html, or :md [default: the client `output`, or :json]
     # @return [String|Hash] raw HTML, Markdown, or JSON / Hash
     # @raise [SerpApiError] if the HTTP status is not 200.
     def search_archive(search_id, format = nil)
-      format = (format || option(@params, :output) || :json).to_s.downcase
-      raise SerpApiError, 'format must be json, html, or md' unless %w[json html md].include?(format)
+      raise SerpApiError, 'format must be json, html, or md' unless [nil, :json, :html, :md].include?(format)
 
-      # The path extension sets the format. An `output` query parameter would take precedence
-      # over it, so don't send the client default.
-      get("/searches/#{search_id}.#{format}", format.to_sym, output: nil)
+      # The API uses `output` over the path extension, so a requested format must replace the client default.
+      get("/searches/#{search_id}.#{format || :json}", format || :json, format ? { output: format } : {})
     end
 
     # Get account information using Account API
