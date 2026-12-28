@@ -109,7 +109,7 @@ raw_html = client.html(q: 'coffee')
 markdown = client.extract(url: 'https://example.com/', output: 'md')
 ```
 
-Archived searches are available in the same formats with `client.search_archive(search_id)`, `client.search_archive(search_id, :md)`, or `client.search_archive(search_id, :html)`.
+Archived searches are available in the same formats with `client.search_archive(search_id)`, `client.search_archive(search_id, :md)`, or `client.search_archive(search_id, :html)`. Without a format, `search_archive` uses the client's `output` default, or JSON.
 
 Learn more about [SerpApi Markdown output](https://serpapi.com/markdown-output).
 
