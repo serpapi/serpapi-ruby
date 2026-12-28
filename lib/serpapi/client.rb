@@ -276,7 +276,7 @@ module SerpApi
 
     # User-Agent sent with every request so SerpApi can report library usage by version, Ruby runtime, and platform.
     #
-    # @return [String] e.g. "serpapi-ruby/1.1.0 ruby/3.4.1 (darwin; arm64)"
+    # @return [String] e.g. "serpapi-ruby/2.0.0 ruby/3.4.1 (darwin; arm64)"
     def user_agent
       "serpapi-ruby/#{SerpApi::VERSION} #{RUBY_ENGINE}/#{RUBY_ENGINE_VERSION} (#{Gem::Platform.local.os}; #{Gem::Platform.local.cpu})"
     end

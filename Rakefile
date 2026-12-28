@@ -105,8 +105,8 @@ end
 
 desc 'create a tag'
 task :tag do
-  version = SerpApi::VERSION
-  puts "create git tag #{version}"
-  sh "git tag #{version}"
-  puts "now publish the tag:\n$ git push origin #{version}"
+  tag = "v#{SerpApi::VERSION}"
+  puts "create git tag #{tag}"
+  sh "git tag #{tag}"
+  puts "now publish the tag:\n$ git push <remote> #{tag}"
 end

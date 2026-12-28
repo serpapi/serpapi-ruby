@@ -110,9 +110,11 @@ describe 'JSON error handling' do
       end
     end
 
+    # Older json versions parse a body that doesn't match its charset instead of raising, so the error is stubbed
     it 'raises a JSON parse error when the body does not match its charset' do
       body = String.new(JSON.generate(error: "We\u2019re having trouble"), encoding: Encoding::US_ASCII)
       allow(socket).to receive(:get).with('/search', anything).and_return(raw_response(200, body, 'application/json; charset=us-ascii'))
+      allow(JSON).to receive(:parse).and_raise(Encoding::InvalidByteSequenceError)
 
       expect {
         client.search(q: 'coffee')

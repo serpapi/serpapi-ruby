@@ -24,7 +24,13 @@ Then install it with Bundler:
 bundle install
 ```
 
-Ruby 2.7 or later is required.
+Ruby 2.7 or later is required. On Ruby versions older than 3.2 we recommend to install the gem using Bundler which selects compatible versions of the dependencies. `gem install serpapi` alone fails because it picks the latest ones. To install without Bundler, install compatible versions first:
+
+```bash
+gem install ffi --platform ruby
+gem install public_suffix:5.1.1 http:5.3.1
+gem install serpapi
+```
 
 ## Quickstart
 
@@ -307,6 +313,9 @@ Here are important changes from the previous 1.x version:
 
 - Searches with empty results no longer raise `SerpApiError` with the default symbol keys. If you rescued `SerpApiError` to detect them, check `results[:error]` instead. With `symbolize_names: false`, they were already returned, with the message in `results["error"]`.
 - Connection failures and timeouts no longer raise the HTTP.rb errors (`HTTP::ConnectionError`, `HTTP::TimeoutError`, ...) or `OpenSSL::SSL::SSLError` directly. If you rescued them, rescue `SerpApi::ConnectionError` and `SerpApi::TimeoutError` instead.
+- `symbolize_names: false` passed to `SerpApi::Client.new` now applies to every JSON response. It was ignored before, so if you set it and read results with symbol keys, switch to string keys or remove the option.
+- `client.html` now always returns HTML. It returned the JSON response as text before, unless you passed `output: 'html'`. If you parsed that JSON, use `client.search` instead.
+- With `http` 6, which is used on Ruby 3.2 or later unless your bundle keeps `http` 5, `client.socket` is an `HTTP::Session` instead of an `HTTP::Client`.
 
 ## Performance
 
