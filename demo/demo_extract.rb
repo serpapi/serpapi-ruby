@@ -11,16 +11,16 @@
 # To extract a page found in the results (e.g. in inline_links), pass its URL
 # to `extract` again.
 #
-# Ensure that the `SERPAPI_KEY` environment variable is set before running this script.
+# Ensure that the `SERPAPI_API_KEY` environment variable is set before running this script.
 #
 # doc: https://serpapi.com/extract-api
 
-raise 'SERPAPI_KEY environment variable must be set' if ENV['SERPAPI_KEY'].nil?
+raise 'SERPAPI_API_KEY environment variable must be set' if ENV['SERPAPI_API_KEY'].nil?
 
 require 'serpapi'
 
 # client initialization, engine is set per call by the extract method
-client = SerpApi::Client.new(api_key: ENV['SERPAPI_KEY'])
+client = SerpApi::Client.new(api_key: ENV['SERPAPI_API_KEY'])
 
 # 1. scrape a single page (default mode)
 puts '--- scrape: https://example.com/'

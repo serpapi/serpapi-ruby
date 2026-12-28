@@ -12,8 +12,8 @@ require 'serpapi'
 
 module SerpApiSpecHelpers
   def api_key
-    ENV.fetch('SERPAPI_KEY') do
-      fail('Missing ENV SERPAPI_KEY. Get your SerpApi API key at https://serpapi.com.')
+    ENV.fetch('SERPAPI_API_KEY') do
+      fail('Missing ENV SERPAPI_API_KEY. Get your SerpApi API key at https://serpapi.com.')
     end
   end
 end

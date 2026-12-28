@@ -38,7 +38,7 @@ The directory spec/ includes specification which serves the dual purposes of exa
 Set your secret API key in your shell before running a test. 
  The SerpApi key can be obtained from [serpapi.com/signup](https://serpapi.com/users/sign_up?plan=free).
 ```bash
-export SERPAPI_KEY="your_secret_key"
+export SERPAPI_API_KEY="your_secret_key"
 ```
 Install testing dependency
 ```bash

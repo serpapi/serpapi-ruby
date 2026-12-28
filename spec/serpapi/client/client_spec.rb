@@ -2,7 +2,7 @@ require 'spec_helper'
 
 describe 'set of client test to archieve full code coverage' do
   let(:client) do
-    SerpApi::Client.new(engine: 'google', api_key: ENV['SERPAPI_KEY'], timeout: 30)
+    SerpApi::Client.new(engine: 'google', api_key: ENV['SERPAPI_API_KEY'], timeout: 30)
   end
 
   it 'search for coffee in Austin, TX, returns symbolized Hash' do
@@ -81,11 +81,11 @@ describe 'set of client test to archieve full code coverage' do
   end
 
   it 'get params' do
-    expect(client.params[:api_key]).to eq(ENV['SERPAPI_KEY'])
+    expect(client.params[:api_key]).to eq(ENV['SERPAPI_API_KEY'])
   end
 
   it 'api_key' do
-    expect(client.api_key).to eq(ENV['SERPAPI_KEY'])
+    expect(client.api_key).to eq(ENV['SERPAPI_API_KEY'])
   end
 
   it 'engine' do
@@ -138,7 +138,7 @@ describe 'set of client test to archieve full code coverage' do
 
   it 'should not expose api_key via inspect' do
     inspect_str = client.inspect
-    expect(inspect_str).to_not include(ENV['SERPAPI_KEY'])
+    expect(inspect_str).to_not include(ENV['SERPAPI_API_KEY'])
   end
 
   it 'should gracefully handle api_key values shorter than 8 characters' do
@@ -151,7 +151,7 @@ end
 describe 'SerpApi client with persitency enable' do
 
   let(:client) do
-    SerpApi::Client.new(engine: 'google', api_key: ENV['SERPAPI_KEY'], timeout: 10, persistent: true) 
+    SerpApi::Client.new(engine: 'google', api_key: ENV['SERPAPI_API_KEY'], timeout: 10, persistent: true) 
   end
 
   it 'check socket is open when persistent mode is enabled' do    
@@ -181,7 +181,7 @@ end
 
 describe 'SerpApi client with persitency disabled' do
   it 'check socket is closed when persistent mode is disabled' do
-    client = SerpApi::Client.new(engine: 'google', api_key: ENV['SERPAPI_KEY'], timeout: 10, persistent: false)
+    client = SerpApi::Client.new(engine: 'google', api_key: ENV['SERPAPI_API_KEY'], timeout: 10, persistent: false)
     expect(client.persistent).to be false
     expect(client.socket).to be_nil
     expect(client.close).to be_nil
