@@ -90,10 +90,10 @@ end
 
 # private
 task :check do
-  if ENV['SERPAPI_KEY']
-    puts 'check: found $SERPAPI_KEY'
+  if ENV['SERPAPI_API_KEY']
+    puts 'check: found $SERPAPI_API_KEY'
   else
-    puts 'check: SERPAPI_KEY must be defined'
+    puts 'check: SERPAPI_API_KEY must be defined'
     exit 1
   end
 end

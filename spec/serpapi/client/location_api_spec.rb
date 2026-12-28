@@ -2,7 +2,7 @@ require 'spec_helper'
 
 describe 'SerpApi Location API' do
   it 'Get normalized location for Austin, TX' do
-    client = SerpApi::Client.new(api_key: ENV['SERPAPI_KEY'])
+    client = SerpApi::Client.new(api_key: ENV['SERPAPI_API_KEY'])
     location_list = client.location(q: 'Austin, TX', limit: 3)
     expect(location_list.size).to eq(1)
 

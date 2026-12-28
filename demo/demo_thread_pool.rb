@@ -65,7 +65,7 @@ runtime = Benchmark.measure do
   # timeout is the connection checkout wait, so it must outlast an in-flight search
   pool = ConnectionPool.new(size: n, timeout: 60) do
     SerpApi::Client.new(engine: 'google',
-                        api_key: ENV['SERPAPI_KEY'],
+                        api_key: ENV['SERPAPI_API_KEY'],
                         timeout: 30,
                         persistent: true)
   end

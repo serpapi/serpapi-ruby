@@ -2,10 +2,10 @@ require 'spec_helper'
 
 describe 'account API' do
   it 'fetch user account information' do
-    client = SerpApi::Client.new(api_key: ENV['SERPAPI_KEY'])
+    client = SerpApi::Client.new(api_key: ENV['SERPAPI_API_KEY'])
 
-    # mock response if no SERPAPI_KEY specified
-    if ENV['SERPAPI_KEY'].nil?
+    # mock response if no SERPAPI_API_KEY specified
+    if ENV['SERPAPI_API_KEY'].nil?
       allow(search).to receive(:get_results) {
         '{
           "account_id": "5ac54d6adefb2f1dba1663f5",

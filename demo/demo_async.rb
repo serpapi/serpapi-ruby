@@ -36,7 +36,7 @@ client = SerpApi::Client.new(
   engine: 'google',
   async: true,
   persistent: true,
-  api_key: ENV['SERPAPI_KEY']
+  api_key: ENV['SERPAPI_API_KEY']
 )
 schedule_search = Queue.new
 result = nil
