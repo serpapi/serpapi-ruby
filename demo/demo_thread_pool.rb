@@ -36,7 +36,7 @@
 # the `connection_pool` gem to create a thread pool of connections
 # and make concurrent HTTP requests.
 #
-# To instal the extra dependency:
+# To install the extra dependency:
 # ```gem install connection_pool```
 #
 # **Additional Notes:**
@@ -58,7 +58,7 @@ require 'serpapi'
 require 'benchmark'
 require 'connection_pool'
 
-# number of thread == number of HTTP persistent connection
+# number of threads == number of HTTP persistent connections
 n = 4
 runtime = Benchmark.measure do
   # create a thread pool of 4 threads with a persistent connection to serpapi.com
@@ -70,7 +70,7 @@ runtime = Benchmark.measure do
                         persistent: true)
   end
 
-  # run user thread to search for your favorites coffee type
+  # run user thread to search for your favorite coffee type
   threads = %w[latte espresso cappuccino americano mocha macchiato frappuccino cold_brew].map do |query|
     Thread.new do
       pool.with do |socket|
