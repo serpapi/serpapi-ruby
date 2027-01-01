@@ -1,5 +1,5 @@
 # The code snippet aims to improve the efficiency of searching using the SerpApi client using `async` mode.
-# The request are non-blocking which allows batching a large amount of query, and wait before fetching the result back.
+# The requests are non-blocking, which allows batching a large number of queries and waiting before fetching the results back.
 #
 # **Process:**
 # 1. **Request Queue:** The company list is iterated over, and each company is queried using the SerpApi client. Requests
